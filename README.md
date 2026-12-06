@@ -2,7 +2,7 @@
 
 ![Meta Cue 图标](assets/meta-cue.png)
 
-程序与托盘使用“数字提示气泡 + 任务栏”图标，矢量源文件和多尺寸 ICO 位于 `windows/assets/`。修改后可运行 `python windows/assets/generate_icon.py`（需要 Pillow）重新生成；正常构建直接使用已提交的图标，不需要 Python。
+程序与托盘使用“数字提示气泡 + 任务栏”图标，矢量源文件和多尺寸 ICO 位于 `assets/`。修改后可运行 `python assets/generate_icon.py`（需要 Pillow）重新生成；正常构建直接使用已提交的图标，不需要 Python。
 
 原生 WinForms 托盘程序，目标是 Windows 11 的原生 Explorer 底部单行任务栏。长按左或右 Win（默认 300 ms），在主任务栏前十个应用按钮上显示 1～9、0；第十个应用对应 Win+0，松开或按其他键隐藏。使用 Windows 原有 Win+数字切换，无主窗口，不修改任务栏或快捷键，不自动设置登录启动。
 
@@ -11,17 +11,17 @@
 安装 .NET 9 SDK 后，在仓库根目录执行：
 
 ```powershell
-./windows/build.ps1
-./windows/artifacts/win-x64/MetaCue.exe
+./build.ps1
+./artifacts/win-x64/MetaCue.exe
 ```
 
-默认产物需 .NET 9 Windows Desktop Runtime；使用 `./windows/build.ps1 -SelfContained` 可生成包含运行时的便携目录。复制整个 `windows/artifacts/win-x64` 目录，不要只复制 exe。无需管理员权限。不要同时运行两个版本；单实例锁会让后启动的实例退出。
+默认产物需 .NET 9 Windows Desktop Runtime；使用 `./build.ps1 -SelfContained` 可生成包含运行时的便携目录。复制整个 `artifacts/win-x64` 目录，不要只复制 exe。无需管理员权限。不要同时运行两个版本；单实例锁会让后启动的实例退出。
 
 托盘右键提供预览两秒、启用/停用、重新读取延迟配置和退出。双击托盘图标也可预览。退出后删除便携目录即可卸载。
 
 **如何退出/更新：** 在任务栏右侧展开“隐藏的图标”，找到提示文字为 `Meta Cue — 长按 Win 显示编号` 的图标，右键选择“退出”。再启动新版 `MetaCue.exe`；单实例机制不会自动替换已运行的旧程序。如托盘无响应，可在任务管理器结束 `MetaCue.exe`。
 
-角标使用一个复用的透明分层窗口：所有数字及背景先离屏绘制，再通过一次 `UpdateLayeredWindow` 呈现，避免逐个黑框出现。图标位置查询提前到长按阈值之前，默认 300 ms 的长按门槛保持不变。可运行 `dotnet run --project windows/MetaCue.RenderTests -c Release` 检查十个角标在单窗口中的呈现、隐藏及复用；该测试会短暂显示合成角标，不代表真实任务栏验收。
+角标使用一个复用的透明分层窗口：所有数字及背景先离屏绘制，再通过一次 `UpdateLayeredWindow` 呈现，避免逐个黑框出现。图标位置查询提前到长按阈值之前，默认 300 ms 的长按门槛保持不变。可运行 `dotnet run --project MetaCue.RenderTests -c Release` 检查十个角标在单窗口中的呈现、隐藏及复用；该测试会短暂显示合成角标，不代表真实任务栏验收。
 
 角标每次显示及有效布局刷新时都会重新设置置顶顺序，并保留“不激活窗口”的标志，避免开始菜单或任务栏交互后被其他置顶窗口遮挡。新增了被另一个置顶窗口覆盖后再次显示/刷新的回归检查。现场诊断曾确认按键、查询和绘制正常，但用户看不到数字；窗口层级修订后用户确认可以看到。正式版本已关闭并移除临时诊断记录。
 
@@ -46,7 +46,7 @@
 可在实际桌面的终端中获取不含应用标题的诊断文件：
 
 ```powershell
-Start-Process ./windows/artifacts/win-x64/MetaCue.exe -ArgumentList '--diagnose taskbar-diagnostic.txt' -Wait
+Start-Process ./artifacts/win-x64/MetaCue.exe -ArgumentList '--diagnose taskbar-diagnostic.txt' -Wait
 Get-Content ./taskbar-diagnostic.txt
 ```
 
@@ -59,4 +59,4 @@ Get-Content ./taskbar-diagnostic.txt
 5. 测试任务栏增删图标、Explorer 重启、多屏缩放、锁屏/解锁和休眠恢复；恢复后应需新一次手势。
 6. 托盘退出后再次长按 Win，确认系统原行为恢复。
 
-完成上述验收前，将本分支视为可编译的 Windows 初版，而非已验证的全面等价移植。
+完成上述验收前，将本仓库视为可编译的 Windows 初版，而非已验证的全面等价移植。
