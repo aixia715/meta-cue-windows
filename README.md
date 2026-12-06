@@ -15,7 +15,7 @@
 ./artifacts/win-x64/MetaCue.exe
 ```
 
-默认产物需 .NET 9 Windows Desktop Runtime；使用 `./build.ps1 -SelfContained` 可生成包含运行时的便携目录。复制整个 `artifacts/win-x64` 目录，不要只复制 exe。无需管理员权限。不要同时运行两个版本；单实例锁会让后启动的实例退出。
+默认产物需 .NET 9 Windows Desktop Runtime；使用 `./build.ps1 -SelfContained` 可生成包含运行时的便携目录，也可通过 `-OutputDir <目录>` 指定输出目录。构建会自动从当前 Git tag 与提交记录写入 `MetaCue.exe` 的文件版本与产品版本信息（右键属性 → 详细信息可查看，格式如 `v0.1.0+g<sha>`）。复制整个输出目录，不要只复制 exe。无需管理员权限。不要同时运行两个版本；单实例锁会让后启动的实例退出。
 
 托盘右键提供预览两秒、启用/停用、重新读取延迟配置和退出。双击托盘图标也可预览。退出后删除便携目录即可卸载。
 

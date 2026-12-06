@@ -8,8 +8,54 @@
     <Nullable>enable</Nullable>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>../assets/meta-cue.ico</ApplicationIcon>
+    <Product>Meta Cue</Product>
+    <AssemblyTitle>Meta Cue</AssemblyTitle>
+    <Description>Meta Cue — 长按 Win 显示任务栏数字编号</Description>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../assets/meta-cue.ico" LogicalName="MetaCue.Icon" />
   </ItemGroup>
+
+  <Target Name="ResolveGitVersion" BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo" Condition="'$(InformationalVersion)' == ''">
+    <Exec Command="git describe --tags --long --dirty --always"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          ConsoleToMSBuild="true"
+          StandardOutputImportance="Low"
+          StandardErrorImportance="Low"
+          IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitDescribeRaw" />
+      <Output TaskParameter="ExitCode" PropertyName="_GitDescribeExitCode" />
+    </Exec>
+
+    <PropertyGroup Condition="'$(_GitDescribeExitCode)' == '0' and '$(_GitDescribeRaw)' != ''">
+      <_GitDescribe>$([System.String]::Copy('$(_GitDescribeRaw)').Trim())</_GitDescribe>
+      <_GitTagMatch>$([System.Text.RegularExpressions.Regex]::IsMatch('$(_GitDescribe)', '^v?(\d+)\.(\d+)\.(\d+)-(\d+)-g([0-9a-fA-F]+)(-dirty)?$'))</_GitTagMatch>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(_GitTagMatch)' == 'True'">
+      <_GitMajor>$([System.Text.RegularExpressions.Regex]::Replace('$(_GitDescribe)', '^v?(\d+)\.(\d+)\.(\d+)-(\d+)-g([0-9a-fA-F]+)(-dirty)?$', '$1'))</_GitMajor>
+      <_GitMinor>$([System.Text.RegularExpressions.Regex]::Replace('$(_GitDescribe)', '^v?(\d+)\.(\d+)\.(\d+)-(\d+)-g([0-9a-fA-F]+)(-dirty)?$', '$2'))</_GitMinor>
+      <_GitPatch>$([System.Text.RegularExpressions.Regex]::Replace('$(_GitDescribe)', '^v?(\d+)\.(\d+)\.(\d+)-(\d+)-g([0-9a-fA-F]+)(-dirty)?$', '$3'))</_GitPatch>
+      <_GitCommits>$([System.Text.RegularExpressions.Regex]::Replace('$(_GitDescribe)', '^v?(\d+)\.(\d+)\.(\d+)-(\d+)-g([0-9a-fA-F]+)(-dirty)?$', '$4'))</_GitCommits>
+      <_GitSha>$([System.Text.RegularExpressions.Regex]::Replace('$(_GitDescribe)', '^v?(\d+)\.(\d+)\.(\d+)-(\d+)-g([0-9a-fA-F]+)(-dirty)?$', '$5'))</_GitSha>
+      <_GitDirty>$([System.Text.RegularExpressions.Regex]::Replace('$(_GitDescribe)', '^v?(\d+)\.(\d+)\.(\d+)-(\d+)-g([0-9a-fA-F]+)(-dirty)?$', '$6'))</_GitDirty>
+      <_GitTagName>$([System.Text.RegularExpressions.Regex]::Replace('$(_GitDescribe)', '^(v?\d+\.\d+\.\d+)-(\d+)-g([0-9a-fA-F]+)(-dirty)?$', '$1'))</_GitTagName>
+
+      <AssemblyVersion>$(_GitMajor).$(_GitMinor).$(_GitPatch).0</AssemblyVersion>
+      <FileVersion>$(_GitMajor).$(_GitMinor).$(_GitPatch).$(_GitCommits)</FileVersion>
+      <VersionPrefix>$(_GitMajor).$(_GitMinor).$(_GitPatch)</VersionPrefix>
+      <InformationalVersion Condition="'$(_GitCommits)' == '0'">$(_GitTagName)+g$(_GitSha)$(_GitDirty)</InformationalVersion>
+      <InformationalVersion Condition="'$(_GitCommits)' != '0'">$(_GitTagName)-$(_GitCommits)-g$(_GitSha)$(_GitDirty)</InformationalVersion>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(_GitDescribeExitCode)' == '0' and '$(_GitDescribe)' != '' and '$(_GitTagMatch)' != 'True'">
+      <_GitBareSha>$([System.Text.RegularExpressions.Regex]::IsMatch('$(_GitDescribe)', '^[0-9a-fA-F]+(-dirty)?$'))</_GitBareSha>
+      <AssemblyVersion>0.0.0.0</AssemblyVersion>
+      <FileVersion>0.0.0.0</FileVersion>
+      <VersionPrefix>0.0.0</VersionPrefix>
+      <InformationalVersion Condition="'$(_GitBareSha)' == 'True'">0.0.0+g$(_GitDescribe)</InformationalVersion>
+      <InformationalVersion Condition="'$(_GitBareSha)' != 'True'">$(_GitDescribe)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
 </Project>
